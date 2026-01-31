@@ -18,6 +18,9 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+   'chart.bar.fill': 'bar-chart',  // FIX: Key must be an SF Symbol name
+   'clock.fill': 'today',          // Map Today
+   'calendar': 'event',           // Map Calendar
 } as IconMapping;
 
 /**
