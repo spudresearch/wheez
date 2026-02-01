@@ -3,7 +3,8 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator 
 import React, { useState,useEffect  } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-
+import TodayScreen from '@/features/Today'
+import { SafeAreaView } from 'react-native-safe-area-context'
 // Define the type for user details
 interface UserProfile {
   name: string;
@@ -94,13 +95,11 @@ type AppRoutes = "workouts" | "settings" | "Calendar";
   }
 
   return (
+   < SafeAreaView style={styles.safeAreacontainer}>
+
     <View style={styles.container}>
       <Text style={styles.welcome}>Hello, {user.name}!</Text>
-      <View style={styles.navGrid}>
-        <NavBtn title="Workouts" color="#4CAF50" onPress={() => handleNavigation('workouts')}/>
-        <NavBtn title="Calendar" color="#9d2828" onPress={() => handleNavigation('Calendar')}/>
-        <NavBtn title="Settings" color="#757575" onPress={() => handleNavigation('settings')}/>
-      </View>
+      <TodayScreen/>
       <TouchableOpacity 
         style={styles.resetLink} 
         onPress={async () => {
@@ -110,19 +109,15 @@ type AppRoutes = "workouts" | "settings" | "Calendar";
         <Text style={{color: '#FF3B30'}}>Reset Profile</Text>
       </TouchableOpacity>
     </View>
+    </SafeAreaView>
   );
 }
-// Helper component for Dashboard buttons
-const NavBtn = ({ title, color, onPress  }: { title: string; color: string ;onPress: () => void}) => (
-  <TouchableOpacity style={[styles.card, { backgroundColor: color }]} 
-    onPress={onPress}
-  >
-    <Text style={styles.cardText}>{title}</Text>
-  </TouchableOpacity>
-);
+
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, justifyContent: 'center', backgroundColor: '#fff' },
+  safeAreacontainer: { flex: 1, backgroundColor: '#fff', marginTop: 10 },
+
   title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20, textAlign: 'center' },
   input: { borderWidth: 1, borderColor: '#ddd', padding: 15, borderRadius: 10, marginBottom: 15 },
   button: { backgroundColor: '#007AFF', padding: 15, borderRadius: 10, alignItems: 'center' },

@@ -5,6 +5,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import {FrequencyPicker} from '@/components/FrequencyPicker'
 import { scheduleMedicineNotifications } from '@/components/MedicineNotification';
+import { MedicationModal } from '@/features/medications/components/MedicineModal';
+import { SafeAreaView } from 'react-native-safe-area-context'
+
 const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -164,160 +167,14 @@ const resetForm = () => {
 };
 
 
-const TimePickerModule = (props: any) => {
-  const [showWebModal, setShowWebModal] = useState(true);
-  // Store local state for web so we don't trigger parent onChange until "Done"
-  const [tempTime, setTempTime] = useState(props.value);
-
-  const displayTime = props.value.toLocaleTimeString([], { 
-    hour: '2-digit', 
-    minute: '2-digit',
-    hour12: true 
-  });
-
-  if (Platform.OS === 'web') {
-    const handleConfirm = () => {
-      props.onChange({ type: 'set' }, tempTime);
-      setShowWebModal(false);
-    };
-    return (
-      <View>
-        
-
-        <Modal visible={showPicker} transparent animationType="fade">
-          <Pressable style={styles.modalOverlay} onPress={() => setShowWebModal(false)}>
-            {/* stopPropagation prevents the modal from closing when clicking the white box */}
-            <Pressable style={styles.modalContent} onPress={(e) => e.stopPropagation()}>
-              <Text style={styles.modalTitle}>Set Time</Text>
-              
-              <input
-                type="time"
-                defaultValue={tempTime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
-                style={styles.htmlInput}
-                onChange={(e) => {
-                  const [hours, minutes] = e.target.value.split(':');
-                  const newDate = new Date();
-                  newDate.setHours(parseInt(hours), parseInt(minutes));
-                  setTempTime(newDate); // Only update local state
-                }}
-              />
-
-              <View style={styles.buttonRow}>
-                <TouchableOpacity onPress={() => setShowPicker(false)}>
-                  <Text style={styles.cancelText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
-                  <Text style={styles.confirmButtonText}>Confirm</Text>
-                </TouchableOpacity>
-              </View>
-            </Pressable>
-          </Pressable>
-        </Modal>
-      </View>
-    );
-  }
-
-  return <DateTimePicker {...props} />;
-};
 
 
-  var modalData = <Modal visible={isModalVisible} transparent animationType="slide">
-  <View style={styles.overlay}>
-    <View style={styles.modal}>
-      <Text style={styles.modalDate}>{selectedDate}</Text>
-      
-      <ScrollView style={styles.scrollArea}>
-        {medicines.map((med, index) => (
-          <View key={med.id} style={styles.medicationSection}>
-            <View style={styles.medHeader}>
-              <Text style={styles.medLabel}>Medicine #{index + 1}</Text>
-              {medicines.length > 0 && (
-                <TouchableOpacity onPress={() => removeMedicine(med.id)} style={styles.removeBtn}>
-                  <Text style={styles.removeBtnText}>−</Text>
-                </TouchableOpacity>
-              )}
-            </View>
 
-            <TextInput 
-              style={styles.input} 
-              placeholder="Medicine Name" 
-              value={med.name}
-              onChangeText={(val) => updateMedicine(med.id, 'name', val)}
-            />
-            
-            <View style={styles.row}>
-              <View style={styles.column}>
-              <TouchableOpacity 
-                  style={[styles.input, { flex: 1, marginRight: 8, justifyContent: 'center' }]} 
-                  onPress={() => openTimePicker(med.id)}
-                >
-                  <Text style={{ color: med.time ? '#000' : '#999' }}>
-                    {med.time || "Select Time"}
-                  </Text>
-          </TouchableOpacity>
-          </View>
-            <View style={styles.column}>
-               <FrequencyPicker 
-                  value={med.frequency} 
-                  onSelect={(val: string) => {setFrequency(val); updateMedicine(med.id, 'frequency', val)}} 
-                />
-                </View>
-            </View>
 
-            <View style={styles.buttonGroup}>
-              {['before', 'after'].map((t) => (
-                <TouchableOpacity 
-                  key={t}
-                  style={[styles.toggleBtn, med.timing === t && styles.toggleBtnActive]}
-                  onPress={() => updateMedicine(med.id, 'timing', t)}
-                >
-                  <Text style={[styles.toggleText, med.timing === t && styles.toggleTextActive]}>
-                    {t.toUpperCase()} FOOD
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-        ))}{/* The Actual Picker Component (renders as a modal overlay on Android/iOS) */}
-{showPicker && (
-  <TimePickerModule
-          value={time}
-          mode="time"
-          is24Hour={false}
-          display="default"
-          onChange={onTimeChange}
-        />
-) 
-
-}
-
-        <TouchableOpacity style={styles.addBtn} onPress={addMedicine}>
-          <Text style={styles.addBtnText}>+ Add Another Medicine</Text>
-        </TouchableOpacity>
-
-        <TextInput 
-          style={[styles.input, styles.multiline]} 
-          value={note} 
-          onChangeText={setNote} 
-          placeholder="General daily notes..." 
-          multiline
-        />
-      </ScrollView>
-
-      <View style={styles.footerRow}>
-        <TouchableOpacity style={styles.closeBtn} onPress={() => setModalVisible(false)}>
-          <Text style={styles.closeBtnText}>Close</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.saveBtn} onPress={saveNote}>
-          <Text style={styles.saveBtnText}>Save Log</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  </View>
-</Modal>
 
 
   return (
+    <SafeAreaView style={styles.safeAreacontainer}>
 <View style={styles.container}>
       <Text style={styles.header}>{activeDate.toLocaleString('default', { month: 'long' })} {year}</Text>
       
@@ -357,13 +214,22 @@ const TimePickerModule = (props: any) => {
         })}
       </View>
 
-      {modalData}
+      <MedicationModal
+        isVisible={isModalVisible}
+        selectedDate={selectedDate}
+        onClose={() => setModalVisible(false)}
+      //  onSave={saveNote}
+      //  logs={savedLogs}
+      />
     </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: '#fff', marginTop: 50 },
+safeAreacontainer: { flex: 1, backgroundColor: '#fff', marginTop: 10 },
+
   header: { fontSize: 22, fontWeight: 'bold', textAlign: 'center', marginBottom: 20 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayCell: { width: '14.28%', height: 50, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 0.5, borderColor: '#eee' },

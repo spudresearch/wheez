@@ -1,7 +1,8 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { MedicationModal } from './medications/components/MedicineModal';
 
 interface Medication {
   id: number;
@@ -10,34 +11,50 @@ interface Medication {
   frequency: string;
   timing: string;
 }
-
+const STORAGE_KEY = '@wheez_calendar_logs';
+interface DayLog {
+  medicines: Medication[];
+  note: string;
+}
 export default function TodayScreen() {
   const [medicines, setMedicines] = useState<Medication[]>([]);
+  const [note, setNote] = useState('');
+  
   const router = useRouter();
-
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [savedLogs, setSavedLogs] = useState<Record<string, DayLog>>({});
+  
   // Format Current Date
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
-
+  const selectedDate = new Date().toDateString();
   // Fetch data whenever this screen comes into focus
-  useFocusEffect(
-    useCallback(() => {
-      const loadData = async () => {
-        try {
-          const savedData = await AsyncStorage.getItem('medicines');
-          if (savedData) {
-            setMedicines(JSON.parse(savedData));
-          }
-        } catch (e) {
-          console.error("Failed to load medicines", e);
+ useEffect(() => {
+  const loadData = async () => {
+    try {
+      const jsonValue = await AsyncStorage.getItem(STORAGE_KEY);
+      if (jsonValue !== null) {
+        const allLogs = JSON.parse(jsonValue);
+        setSavedLogs(allLogs); // Update global logs state
+
+        // Apply data for the currently selected date
+        const dayData = allLogs[selectedDate];
+        if (dayData) {
+          setMedicines(dayData.medicines);
+          setNote(dayData.note);
         }
-      };
-      loadData();
-    }, [])
-  );
+      }
+    } catch (e) {
+      console.error("Failed to load logs", e);
+    }
+  };
+
+  loadData();
+}, [selectedDate,savedLogs]); // Runs once on mount (App start)
+
 
   return (
     <View style={styles.container}>
@@ -49,9 +66,10 @@ export default function TodayScreen() {
         </View>
         <TouchableOpacity 
           style={styles.addButton}
-          onPress={() => router.push('/explore')} // Assuming Explore is your "Add" page
+           //TODO open modal to allow addition Assuming Explore is your "Add" page
+           onPress={() => setIsModalOpen(true)}
         >
-          Add
+        <Text>Add</Text> 
         </TouchableOpacity>
       </View>
 
@@ -71,22 +89,30 @@ export default function TodayScreen() {
                 <Text style={styles.medName}>{item.name}</Text>
                 <Text style={styles.frequencyText}>{item.frequency.replace('_', ' ')}</Text>
               </View>
-              Circle
+              <Text>Circle</Text>
             </View>
           )}
         />
       ) : (
         <View style={styles.emptyContainer}>
-         Medicine icon
+         <Text>Medicine Icon</Text>
           <Text style={styles.emptyText}>No medicines added for today.</Text>
           <TouchableOpacity 
             style={styles.emptyAddBtn}
-            onPress={() => router.push('/explore')}
+            onPress={() => setIsModalOpen(true)}
+           // TODO add modal open option
           >
             <Text style={styles.emptyAddBtnText}>Add your first medicine</Text>
           </TouchableOpacity>
         </View>
       )}
+
+       <MedicationModal 
+        isVisible={isModalOpen}
+        selectedDate={selectedDate}
+        onClose={() => setIsModalOpen(false)}
+       
+      />
     </View>
   );
 }
